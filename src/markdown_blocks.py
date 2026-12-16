@@ -3,7 +3,7 @@ from enum import Enum
 from htmlnode import HTMLNode, LeafNode, ParentNode
 from splitnode import text_to_textnodes
 from textnode import text_node_to_html_node, TextNode, TextType
-
+import os
 
 
 class BlockType(Enum):
@@ -27,6 +27,19 @@ def markdown_to_blocks(markdown):
             filtered_blocks.append(stripped)
     return filtered_blocks
 
+
+
+def extract_title(markdown):
+    blocks = markdown_to_blocks(markdown)
+    for block in blocks:
+        if block_to_block_type(block) == BlockType.HEADING:
+            splited_block = block.split(" ", 1)
+            header_level = len(splited_block[0])
+            if header_level == 1:
+                return splited_block[1].strip()
+
+
+    raise Exception("No h1 section")
 
 
 
@@ -165,3 +178,48 @@ def block_to_quote(block):
     children = text_to_children(joined_items)
 
     return ParentNode("blockquote", children)
+
+
+
+
+
+def generate_page(from_path, template_path, dest_path):
+    print(f"Generating page from {from_path} to {dest_path} using {template_path}")
+
+    with open(from_path, "r") as f:
+        from_file_content = f.read()
+
+    with open(template_path, "r") as f:
+        template_file_content = f.read()
+
+    html_node = markdown_to_html_node(from_file_content)
+    html_string = html_node.to_html()
+    title = extract_title(from_file_content)
+
+    template_file_content = template_file_content.replace("{{ Title }}", title)
+    template_file_content = template_file_content.replace("{{ Content }}", html_string)
+
+    path = os.path.dirname(dest_path)
+
+    if path != "":
+        os.makedirs(path, exist_ok=True)
+
+    with open(dest_path, "w") as f:
+        f.write(template_file_content)
+
+
+
+
+def generate_pages_recursive(dir_path_content, template_path, dest_dir_path):
+    content_list = os.listdir(dir_path_content)
+
+    for content in content_list:
+        from_path = os.path.join(dir_path_content, content)
+        if os.path.isfile(from_path):
+            dest_file = content.replace(".md", ".html")
+            dest_path = os.path.join(dest_dir_path, dest_file)
+            generate_page(from_path, template_path, dest_path)
+        else:
+            dir_path = os.path.join(dir_path_content, content)
+            dest_path = os.path.join(dest_dir_path,content)
+            generate_pages_recursive(dir_path, template_path, dest_path)

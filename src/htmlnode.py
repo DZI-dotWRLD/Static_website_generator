@@ -38,7 +38,7 @@ class LeafNode(HTMLNode):
 
 
     def to_html(self):
-        if not self.value:
+        if self.value is None:
             raise ValueError("Leaf nodes must have a value")
         if self.tag is None:
             return f"{self.value}"

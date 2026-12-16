@@ -1,6 +1,6 @@
 import unittest
 
-from markdown_blocks import markdown_to_blocks, block_to_block_type, BlockType, markdown_to_html_node
+from markdown_blocks import markdown_to_blocks, block_to_block_type, BlockType, markdown_to_html_node, extract_title
 from htmlnode import HTMLNode, LeafNode, ParentNode
 
 class TestMarkdownToHTML(unittest.TestCase):
@@ -154,6 +154,16 @@ this is paragraph text
             html,
             "<div><blockquote>This is a blockquote block</blockquote><p>this is paragraph text</p></div>",
         )
+
+    def test_extract_title(self):
+        markdown = "# Hello"
+        answer = extract_title(markdown)
+        self.assertEqual(
+            answer,
+            "Hello"
+        )
+
+
 
 
 
