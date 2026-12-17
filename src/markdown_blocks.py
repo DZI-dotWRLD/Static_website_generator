@@ -183,7 +183,7 @@ def block_to_quote(block):
 
 
 
-def generate_page(from_path, template_path, dest_path):
+def generate_page(from_path, template_path, dest_path, basepath):
     print(f"Generating page from {from_path} to {dest_path} using {template_path}")
 
     with open(from_path, "r") as f:
@@ -198,6 +198,9 @@ def generate_page(from_path, template_path, dest_path):
 
     template_file_content = template_file_content.replace("{{ Title }}", title)
     template_file_content = template_file_content.replace("{{ Content }}", html_string)
+    template_file_content = template_file_content.replace('href="/', f'href="{basepath}')
+    template_file_content = template_file_content.replace('src="/', f'src="{basepath}')
+
 
     path = os.path.dirname(dest_path)
 
@@ -210,7 +213,7 @@ def generate_page(from_path, template_path, dest_path):
 
 
 
-def generate_pages_recursive(dir_path_content, template_path, dest_dir_path):
+def generate_pages_recursive(dir_path_content, template_path, dest_dir_path, basepath):
     content_list = os.listdir(dir_path_content)
 
     for content in content_list:
@@ -218,8 +221,8 @@ def generate_pages_recursive(dir_path_content, template_path, dest_dir_path):
         if os.path.isfile(from_path):
             dest_file = content.replace(".md", ".html")
             dest_path = os.path.join(dest_dir_path, dest_file)
-            generate_page(from_path, template_path, dest_path)
+            generate_page(from_path, template_path, dest_path,basepath)
         else:
             dir_path = os.path.join(dir_path_content, content)
             dest_path = os.path.join(dest_dir_path,content)
-            generate_pages_recursive(dir_path, template_path, dest_path)
+            generate_pages_recursive(dir_path, template_path, dest_path, basepath)
